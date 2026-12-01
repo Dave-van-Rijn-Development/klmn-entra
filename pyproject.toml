@@ -1,0 +1,24 @@
+[project]
+name = "klmn_entra"
+version = "0.1.0"
+description = "Microsoft Entra ID access token validation and Pyramid security policy for the Koeleman backends"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyramid>=2.1",
+    "PyJWT[crypto]>=2.15.1",
+    "cryptography>=50.0.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=9.2.0"]
+
+[project.urls]
+Homepage = "https://github.com/Dave-van-Rijn-Development/klmn-entra"
+
+[build-system]
+requires = ["setuptools>=62.6"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
