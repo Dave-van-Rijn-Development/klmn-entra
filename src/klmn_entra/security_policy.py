@@ -1,5 +1,5 @@
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from typing import Any
 
@@ -98,10 +98,12 @@ def get_auth_result(request: Request) -> AuthResult:
     return policy.authenticate(request)
 
 
-def configure(config: Configurator, *, resolve_user: ResolveUser, userid: UserId = default_userid,
-              jwks_client: PyJWKClient | None = None) -> EntraSecurityPolicy:
-    """Read the `entra_*` settings and install the security policy."""
-    settings = EntraSettings.from_settings(config.get_settings())
+def configure(config: Configurator, *, tenant_id: str, api_client_id: str, required_scope: str,
+              allowed_client_ids: Collection[str] = (), resolve_user: ResolveUser,
+              userid: UserId = default_userid, jwks_client: PyJWKClient | None = None) -> EntraSecurityPolicy:
+    """Install the security policy. An empty `allowed_client_ids` accepts every client ID."""
+    settings = EntraSettings(tenant_id=tenant_id, api_client_id=api_client_id, required_scope=required_scope,
+                             allowed_client_ids=allowed_client_ids)
     policy = EntraSecurityPolicy(TokenValidator(settings, jwks_client), resolve_user, userid)
     config.set_security_policy(policy)
     return policy

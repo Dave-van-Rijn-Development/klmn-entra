@@ -33,9 +33,9 @@ class Resolver:
         return self.user
 
 
-def make_app(ini_settings, resolver):
-    config = Configurator(settings=ini_settings, root_factory=RootACL)
-    configure(config, resolve_user=resolver)
+def make_app(entra_fields, resolver):
+    config = Configurator(root_factory=RootACL)
+    configure(config, **entra_fields, resolve_user=resolver)
     config.add_request_method(lambda request: request.identity, 'user', reify=True)
 
     def private_view(request):
@@ -65,8 +65,8 @@ def resolver():
 
 
 @pytest.fixture
-def app(ini_settings, jwks_endpoint, resolver):
-    return make_app(ini_settings, resolver)
+def app(entra_fields, jwks_endpoint, resolver):
+    return make_app(entra_fields, resolver)
 
 
 def test_private_view_with_valid_token(app, make_token, resolver):
@@ -92,18 +92,18 @@ def test_private_view_with_invalid_token(app, make_token):
     assert response.text == 'InvalidToken'
 
 
-def test_private_view_without_account(ini_settings, jwks_endpoint, make_token):
-    response = get(make_app(ini_settings, Resolver(None)), '/private', f'Bearer {make_token()}')
+def test_private_view_without_account(entra_fields, jwks_endpoint, make_token):
+    response = get(make_app(entra_fields, Resolver(None)), '/private', f'Bearer {make_token()}')
     assert response.status_code == 403
     assert response.text == NoAccount.__name__
 
 
-def test_resolver_errors_are_reported(ini_settings, jwks_endpoint, make_token):
+def test_resolver_errors_are_reported(entra_fields, jwks_endpoint, make_token):
     def resolver(request, claims):
         assert claims.oid == OID
         raise NoAccount('nobody')
 
-    assert get(make_app(ini_settings, resolver), '/private', f'Bearer {make_token()}').text == 'NoAccount'
+    assert get(make_app(entra_fields, resolver), '/private', f'Bearer {make_token()}').text == 'NoAccount'
 
 
 def test_public_view_without_token(app):
@@ -112,4 +112,5 @@ def test_public_view_without_token(app):
 
 def test_configure_requires_settings():
     with pytest.raises(ValueError, match='Missing Entra settings'):
-        configure(Configurator(settings={}), resolve_user=lambda request, claims: None)
+        configure(Configurator(), tenant_id='', api_client_id='', required_scope='',
+                  resolve_user=lambda request, claims: None)

@@ -1,6 +1,6 @@
 [project]
 name = "klmn_entra"
-version = "0.1.0"
+version = "0.2.0"
 description = "Microsoft Entra ID access token validation and Pyramid security policy for the Koeleman backends"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -16,14 +16,19 @@ Requires pyramid 2.1, PyJWT 2.15.1 and cryptography 50.0.2 or newer.
 
 ## Settings
 
-In the app section of the backend's `.ini`:
+`configure` takes the values as arguments; the backend loads them however it likes. IDs are compared
+case-insensitively. An empty `allowed_client_ids` accepts tokens requested by any client; otherwise only tokens
+requested by these frontend registrations (`azp`) are accepted.
 
-```ini
-entra_tenant_id = <directory (tenant) id>
-entra_api_client_id = <client id of the API registration>
-entra_required_scope = access_as_user
-# Optional: only accept tokens requested by these frontend registrations (comma or whitespace separated)
-entra_allowed_client_ids = <client id> <client id>
+```python
+configure(
+    config,
+    tenant_id='<directory (tenant) id>',
+    api_client_id='<client id of the API registration>',
+    required_scope='access_as_user',
+    allowed_client_ids=['<client id>', '<client id>'],
+    resolve_user=...,
+)
 ```
 
 ## Wiring
@@ -44,7 +49,8 @@ class UserStore:
     def is_active(self, user): ...
 
 
-configure(config, resolve_user=lambda request, claims: resolve_user(UserStore(), claims))
+configure(config, tenant_id=..., api_client_id=..., required_scope=..., allowed_client_ids=...,
+          resolve_user=lambda request, claims: resolve_user(UserStore(), claims))
 config.add_request_method(lambda request: request.identity, 'user', reify=True)
 ```
 

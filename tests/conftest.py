@@ -63,8 +63,8 @@ def settings():
 
 
 @pytest.fixture
-def ini_settings():
-    return {'entra_tenant_id': TENANT_ID, 'entra_api_client_id': API_CLIENT_ID, 'entra_required_scope': SCOPE}
+def entra_fields():
+    return {'tenant_id': TENANT_ID, 'api_client_id': API_CLIENT_ID, 'required_scope': SCOPE}
 
 
 @pytest.fixture
